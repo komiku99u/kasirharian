@@ -348,7 +348,7 @@ async function simpanEditProduk() {
   const nama =
     document.getElementById(
       "editNama"
-    ).value.trim();
+    ).value.trim().toUpperCase();
 
   const harga =
     Number(
@@ -441,7 +441,8 @@ async function simpanEditProduk() {
 
 function tambahProduk() {
   let barcode = document.getElementById("barcode").value.trim();
-  const nama = document.getElementById("nama").value.trim();
+  
+  const nama = document.getElementById("nama").value.trim().toUpperCase();
   const harga = Number(document.getElementById("harga").value);
 
   if (!nama || !harga) {
