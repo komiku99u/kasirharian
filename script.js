@@ -1725,17 +1725,14 @@ function hapusSemuaProduk() {
     return;
   }
 
-  // Kosongkan array produk, index pencarian, dan penyimpanan browser
   products = [];
   productIndex = {};
   halamanProduk = 0;
   localStorage.removeItem("products");
 
-  // Reset form edit jika sedang terbuka
   batalEdit();
   tutupEditProduk();
 
-  // Perbarui tampilan katalog dan hasil pencarian
   renderProdukGrid();
   document.getElementById("cari").value = "";
   document.getElementById("hasilCari").innerHTML = "";
@@ -1746,257 +1743,23 @@ function hapusSemuaProduk() {
   );
 }
 
-
-  // =========================================
-  // KONFIRMASI PERTAMA
-  // =========================================
-
-  const yakin =
-    confirm(
-      "PERINGATAN!\n\n" +
-
-      "Spreadsheet akan dibuat PERSIS " +
-      "sama dengan data lokal di PC.\n\n" +
-
-      "Produk yang hanya ada di Spreadsheet " +
-      "akan DIHAPUS.\n\n" +
-
-      "Jumlah produk lokal: " +
-      products.length +
-      "\n\n" +
-
-      "Lanjutkan?"
-    );
-
-
-  if (!yakin) {
-    return;
-  }
-
-
-  // =========================================
-  // KONFIRMASI KEDUA
-  // =========================================
-
-  const yakinLagi =
-    confirm(
-      "KONFIRMASI TERAKHIR\n\n" +
-
-      "Semua data produk di Spreadsheet " +
-      "akan diganti dengan data lokal.\n\n" +
-
-      "Produk yang tidak ada di PC akan dihapus.\n\n" +
-
-      "Yakin ingin melanjutkan?"
-    );
-
-
-  if (!yakinLagi) {
-    return;
-  }
-
-
-  try {
-
-    showAlert(
-      "Sedang menyamakan Spreadsheet..."
-    );
-
-
-    const url =
-      "https://script.google.com/macros/s/AKfycbzTLMB4ZQBHozoLVMIaKXhQALfbXbiEb2Fmg792LYj9BtILo669V1l8-4XfNtfIJJs/exec";
-
-
-    const response =
-      await fetch(
-        url,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "text/plain;charset=utf-8"
-          },
-
-          body: JSON.stringify({
-
-            action:
-              "replace",
-
-            products:
-              products
-
-          })
-        }
-      );
-
-
-    const hasil =
-      await response.json();
-
-
-    if (!hasil.success) {
-
-      showAlert(
-        "Gagal menyamakan Spreadsheet.\n\n" +
-        (
-          hasil.message ||
-          "Kesalahan tidak diketahui"
-        )
-      );
-
-      return;
-    }
-
-
-    showAlert(
-      "Spreadsheet berhasil disamakan.\n\n" +
-
-      "Total produk: " +
-      hasil.total
-    );
-
-
-  } catch (error) {
-
-    console.error(error);
-
-    showAlert(
-      "Gagal terhubung ke Google Spreadsheet."
-    );
-  }
-}
-
-  const yakin =
-    confirm(
-      `Simpan ${products.length} produk ke Google Spreadsheet?\n\n` +
-      `Produk yang barcode-nya sudah ada akan diperbarui.\n` +
-      `Produk baru akan ditambahkan.\n\n` +
-      `Produk lain yang hanya ada di Spreadsheet tidak akan dihapus.`
-    );
-
-
-  if (!yakin) {
-    return;
-  }
-
-
-  try {
-
-    showAlert(
-      "Sedang menyimpan data ke Spreadsheet..."
-    );
-
-
-    const url =
-      "https://script.google.com/macros/s/AKfycbzTLMB4ZQBHozoLVMIaKXhQALfbXbiEb2Fmg792LYj9BtILo669V1l8-4XfNtfIJJs/exec";
-
-
-    const response =
-      await fetch(
-        url,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "text/plain;charset=utf-8"
-          },
-
-          body: JSON.stringify({
-            products:
-              products
-          })
-        }
-      );
-
-
-    const hasil =
-      await response.json();
-
-
-    if (!hasil.success) {
-
-      showAlert(
-        "Gagal menyimpan:\n" +
-        (hasil.message ||
-          "Kesalahan tidak diketahui")
-      );
-
-      return;
-    }
-
-
-    showAlert(
-      `Berhasil disimpan ke Spreadsheet.\n\n` +
-
-      `Produk diperbarui : ${hasil.update}\n` +
-
-      `Produk baru : ${hasil.tambah}\n` +
-
-      `Total data lokal : ${hasil.total}`
-    );
-
-
-  } catch (error) {
-
-    console.error(error);
-
-    showAlert(
-      "Gagal terhubung ke Google Spreadsheet."
-    );
-  }
-}
-
 /* =========================================================
    KONFIRMASI
    ========================================================= */
 
-function showConfirm(
-  msg,
-  callback
-) {
-  document.getElementById(
-    "popup"
-  ).style.display =
-    "flex";
+function showConfirm(msg, callback) {
+  document.getElementById("popup").style.display = "flex";
+  document.getElementById("popupTitle").innerText = "Konfirmasi";
+  document.getElementById("popupMessage").innerText = msg;
+  document.getElementById("popupCancel").style.display = "block";
 
-  document.getElementById(
-    "popupTitle"
-  ).innerText =
-    "Konfirmasi";
+  document.getElementById("popupOk").onclick = function () {
+    document.getElementById("popup").style.display = "none";
+    callback(true);
+  };
 
-  document.getElementById(
-    "popupMessage"
-  ).innerText =
-    msg;
-
-  document.getElementById(
-    "popupCancel"
-  ).style.display =
-    "block";
-
-  document.getElementById(
-    "popupOk"
-  ).onclick =
-    function () {
-      document.getElementById(
-        "popup"
-      ).style.display =
-        "none";
-
-      callback(true);
-    };
-
-  document.getElementById(
-    "popupCancel"
-  ).onclick =
-    function () {
-      document.getElementById(
-        "popup"
-      ).style.display =
-        "none";
-
-      callback(false);
-    };
+  document.getElementById("popupCancel").onclick = function () {
+    document.getElementById("popup").style.display = "none";
+    callback(false);
+  };
 }
