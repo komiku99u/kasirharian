@@ -124,31 +124,27 @@
           <button id="btnBatal" style="display: none" onclick="batalEdit()">
             Batal Edit
           </button>
-          <div class="row">
-
-  
-
-  <button onclick="sinkronProduk()">
-    🔄 Ambil data Produk
-  </button>
-
-  
-  <button
-  onclick="samakanSpreadsheet()"
-  class="danger"
->
-  ⚠️ Simpan ke Spreadsheet
-</button>
+         <div class="row">
+            <button onclick="sinkronProduk()">
+              🔄 Ambil data Produk
+            </button>
 
             <button
+              onclick="samakanSpreadsheet()"
+              class="danger"
+            >
+              ⚠️ Simpan ke Spreadsheet
+            </button>
+          </div>
+
+          <button
             type="button"
             onclick="hapusSemuaProduk()"
             class="danger"
             style="margin-top: 6px;"
           >
             🗑️ Hapus Semua Produk
-          </button>
-</div>
+          </button></div>
 
           <input type="file" id="importFile" accept=".csv" hidden="" />
 
