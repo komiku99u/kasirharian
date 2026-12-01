@@ -439,36 +439,19 @@ async function simpanEditProduk() {
 }
 
 
-/* =========================================================
-   TAMBAH PRODUK
-   ========================================================= */
-
 function tambahProduk() {
-  const barcode =
-    document
-      .getElementById("barcode")
-      .value
-      .trim();
-
-  const nama =
-    document
-      .getElementById("nama")
-      .value
-      .trim();
-
-  const harga =
-    Number(
-      document
-        .getElementById("harga")
-        .value
-    );
+  let barcode = document.getElementById("barcode").value.trim();
+  const nama = document.getElementById("nama").value.trim();
+  const harga = Number(document.getElementById("harga").value);
 
   if (!nama || !harga) {
-    showAlert(
-      "Lengkapi data produk"
-    );
-
+    showAlert("Lengkapi data produk");
     return;
+  }
+
+  // Jika barcode kosong (misal: gula kiloan/curah), buatkan kode PLU otomatis
+  if (!barcode) {
+    barcode = "PLU-" + Date.now().toString().slice(-6);
   }
 
   if (editIndex >= 0) {
@@ -476,21 +459,12 @@ function tambahProduk() {
       barcode,
       nama,
       harga,
-      gambar:
-        products[editIndex].gambar ||
-        "",
+      gambar: products[editIndex].gambar || "",
     };
 
     editIndex = -1;
-
-    document.getElementById(
-      "btnBatal"
-    ).style.display = "none";
-
-    document.getElementById(
-      "btnProduk"
-    ).textContent =
-      "Tambah Produk";
+    document.getElementById("btnBatal").style.display = "none";
+    document.getElementById("btnProduk").textContent = "Tambah Produk";
   } else {
     products.unshift({
       barcode,
@@ -501,31 +475,14 @@ function tambahProduk() {
   }
 
   saveProducts();
-
   renderProdukGrid();
-
   buildProductIndex();
-
-  console.log(
-    "Jumlah index:",
-    Object.keys(productIndex).length
-  );
-
   cariProduk();
 
-  document.getElementById(
-    "barcode"
-  ).value = "";
-
-  document.getElementById(
-    "nama"
-  ).value = "";
-
-  document.getElementById(
-    "harga"
-  ).value = "";
+  document.getElementById("barcode").value = "";
+  document.getElementById("nama").value = "";
+  document.getElementById("harga").value = "";
 }
-
 
 function hapusProduk(index) {
   if (
