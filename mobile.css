@@ -1,0 +1,1195 @@
+/* =========================================================
+   MOBILE-ONLY UI STYLES (MAX-WIDTH: 768PX)
+   Tampilan PC (> 768px) tetap 100% menggunakan style.css asli
+   ========================================================= */
+
+#mobileApp {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --griyo-blue: #1B4382;
+    --griyo-blue-mid: #245299;
+    --griyo-blue-light: #2858A6;
+    --griyo-red: #A62C2B;
+    --griyo-dark: #262626;
+    --griyo-cream: #FFFFEB;
+    --griyo-gray-btn: #424242;
+    --griyo-light-blue-btn: #4A90E2;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Sembunyikan layout PC di layar HP */
+  .layout {
+    display: none !important;
+  }
+
+  /* Jaga agar popup global dari script.js tetap terbaca jelas */
+  #popup {
+    color: #eee;
+    padding: 16px;
+  }
+
+  #popup .popup-box {
+    color: #eee;
+  }
+
+  /* Frame utama full-screen di HP */
+  #mobileApp {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  #mobileApp *,
+  #mobileApp *::before,
+  #mobileApp *::after {
+    box-sizing: border-box;
+  }
+
+  /* Reset aturan global input & button dari style.css khusus di dalam #mobileApp */
+  #mobileApp button,
+  #mobileApp input {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  #mobileApp button {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .m-hidden {
+    display: none !important;
+  }
+
+  /* Utility icons */
+  .m-icon {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .m-icon-sm {
+    width: 16px;
+    height: 16px;
+  }
+
+  .m-icon-lg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .m-icon-xl {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Toast notification */
+  #m-toast-box {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9998;
+    pointer-events: none;
+    max-width: calc(100% - 32px);
+  }
+
+  .m-toast-pill {
+    background: #111827;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 9999px;
+    border: 1px solid #374151;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* =========================================================
+     SIDEBAR / NAVIGATION DRAWER
+     ========================================================= */
+  #m-sidebar-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 40;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  #m-sidebar-overlay.open {
+    opacity: 1;
+  }
+
+  #m-sidebar-drawer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 80%;
+    max-width: 310px;
+    background: #ffffff;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+  }
+
+  #m-sidebar-drawer.open {
+    transform: translateX(0);
+  }
+
+  .m-drawer-header {
+    background: var(--griyo-dark);
+    color: #ffffff;
+    padding: 24px 16px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .m-drawer-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  .m-drawer-logo svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .m-drawer-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .m-drawer-role {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e5e7eb;
+  }
+
+  .m-drawer-store {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m-drawer-badge-wrap {
+    margin-top: 8px;
+  }
+
+  .m-drawer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--griyo-red);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+
+  .m-drawer-nav {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #mobileApp .m-drawer-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    background: #ffffff;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color 0.15s ease;
+  }
+
+  #mobileApp .m-drawer-item:active {
+    background: #f3f4f6;
+  }
+
+  #mobileApp .m-drawer-item.active {
+    background: var(--griyo-red);
+    color: #ffffff;
+  }
+
+  #mobileApp .m-drawer-item.danger-text {
+    color: #b91c1c;
+  }
+
+  /* =========================================================
+     HEADER UMUM TIAP HALAMAN
+     ========================================================= */
+  .m-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .m-header {
+    background: var(--griyo-blue);
+    color: #ffffff;
+    height: 56px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    flex-shrink: 0;
+  }
+
+  .m-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .m-header-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    transition: background-color 0.15s ease;
+  }
+
+  #mobileApp .m-icon-btn:active {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  #mobileApp .m-help-pill {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: var(--griyo-blue);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  /* =========================================================
+     1. HALAMAN HOME
+     ========================================================= */
+  .m-home-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .m-home-badge {
+    display: inline-block;
+    align-self: flex-start;
+    background: var(--griyo-red);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 6px 14px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  }
+
+  .m-home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 22px;
+    margin-bottom: 26px;
+  }
+
+  #mobileApp .m-hero-circle-btn {
+    width: 128px;
+    height: 128px;
+    border-radius: 9999px;
+    background: var(--griyo-red);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 22px rgba(166, 44, 43, 0.35);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+
+  #mobileApp .m-hero-circle-btn:active {
+    transform: scale(0.95);
+    background: #8e2322;
+  }
+
+  .m-home-circles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 0 8px;
+    margin-bottom: 30px;
+  }
+
+  #mobileApp .m-circle-menu-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .m-circle-menu-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    background: var(--griyo-blue);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(27, 67, 130, 0.28);
+    transition: transform 0.15s ease;
+  }
+
+  #mobileApp .m-circle-menu-btn:active .m-circle-menu-icon {
+    transform: scale(0.95);
+  }
+
+  .m-circle-menu-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--griyo-blue);
+    text-align: center;
+  }
+
+  .m-home-strip-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .m-home-strip-wrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m-home-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: max-content;
+    padding: 0 4px;
+  }
+
+  #mobileApp .m-strip-btn {
+    width: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .m-strip-box {
+    width: 48px;
+    height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    transition: transform 0.15s ease;
+  }
+
+  #mobileApp .m-strip-btn:active .m-strip-box {
+    transform: scale(0.94);
+  }
+
+  .m-strip-box.blue {
+    background: var(--griyo-blue);
+  }
+
+  .m-strip-box.red {
+    background: var(--griyo-red);
+  }
+
+  .m-strip-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .m-strip-label.blue {
+    color: var(--griyo-blue);
+  }
+
+  .m-strip-label.red {
+    color: var(--griyo-red);
+  }
+
+  /* =========================================================
+     2. HALAMAN DAFTAR PRODUK
+     ========================================================= */
+  .m-search-bar {
+    background: #f3f4f6;
+    padding: 8px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-search-bar input {
+    flex: 1;
+    font-size: 14px;
+    color: #1f2937;
+    padding: 4px 0;
+    outline: none;
+  }
+
+  #mobileApp .m-search-close {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4b5563;
+    padding: 4px 6px;
+  }
+
+  .m-subbar {
+    background: var(--griyo-blue-mid);
+    color: #ffffff;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .m-scroll-list {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 92px;
+  }
+
+  .m-product-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    cursor: pointer;
+    background: #ffffff;
+    transition: background-color 0.15s ease;
+  }
+
+  .m-product-row:active {
+    background: #f3f4f6;
+  }
+
+  .m-product-row-left {
+    padding-right: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .m-product-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    text-transform: uppercase;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .m-product-barcode-sub {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 3px;
+  }
+
+  .m-product-row-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .m-product-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--griyo-blue);
+  }
+
+  .m-product-badges {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-top: 4px;
+    color: var(--griyo-blue);
+  }
+
+  .m-load-more-wrap {
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  #mobileApp .m-load-more-btn {
+    background: #f3f4f6;
+    color: var(--griyo-blue);
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #mobileApp .m-fab {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 9999px;
+    background: var(--griyo-red);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    z-index: 20;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+
+  #mobileApp .m-fab:active {
+    transform: scale(0.94);
+    background: #8e2322;
+  }
+
+  /* =========================================================
+     3. HALAMAN FORM TAMBAH / EDIT PRODUK
+     ========================================================= */
+  .m-form-scroll {
+    flex: 1;
+    overflow-y: auto;
+    background: #ffffff;
+  }
+
+  .m-form-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .m-form-icon {
+    width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--griyo-blue-light);
+    flex-shrink: 0;
+  }
+
+  .m-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .m-form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #6b7280;
+    margin-bottom: 2px;
+  }
+
+  #mobileApp .m-form-row input {
+    width: 100%;
+    font-size: 14px;
+    color: #111827;
+    padding: 2px 0;
+    outline: none;
+  }
+
+  #mobileApp .m-form-row input::placeholder {
+    color: #6b7280;
+  }
+
+  #mobileApp .m-clear-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: var(--griyo-light-blue-btn);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .m-form-delete-wrap {
+    padding: 16px;
+  }
+
+  #mobileApp .m-delete-prod-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .m-bottom-action {
+    padding: 8px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-primary-save-btn {
+    width: 100%;
+    background: var(--griyo-blue);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 12px 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+
+  #mobileApp .m-primary-save-btn:active {
+    background: var(--griyo-blue-light);
+    transform: scale(0.99);
+  }
+
+  /* =========================================================
+     4. HALAMAN TRANSAKSI BARU (PILIH PRODUK)
+     ========================================================= */
+  .m-pos-toolbar {
+    background: #ffffff;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+    border-bottom: 1px solid #d1d5db;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-pos-tool-btn {
+    background: var(--griyo-blue);
+    color: #ffffff;
+    height: 36px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+
+  #mobileApp .m-pos-tool-btn:active {
+    background: var(--griyo-blue-light);
+    transform: scale(0.97);
+  }
+
+  .m-col-6 {
+    grid-column: span 6 / span 6;
+  }
+
+  .m-col-3 {
+    grid-column: span 3 / span 3;
+  }
+
+  .m-cart-badge {
+    background: var(--griyo-red);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  .m-pos-barcode-bar {
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-pos-barcode-bar input {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: #111827;
+    outline: none;
+  }
+
+  #mobileApp .m-pos-barcode-bar input:focus {
+    border-color: var(--griyo-blue);
+  }
+
+  .m-pos-list {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--griyo-cream);
+  }
+
+  .m-pos-item {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    background: var(--griyo-cream);
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  .m-pos-item-info {
+    flex: 1;
+    padding: 10px 14px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .m-pos-item-info:active {
+    background: #f7f7d4;
+  }
+
+  .m-pos-item-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    text-transform: uppercase;
+    word-break: break-word;
+  }
+
+  .m-pos-item-price {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-top: 2px;
+  }
+
+  #mobileApp .m-pos-add-btn {
+    width: 56px;
+    background: #efefef;
+    color: #1f2937;
+    border-left: 1px solid #d1d5db;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-pos-add-btn:active {
+    background: #d1d5db;
+  }
+
+  /* =========================================================
+     5. HALAMAN KERANJANG & PEMBAYARAN
+     ========================================================= */
+  .m-cart-list {
+    flex: 1;
+    overflow-y: auto;
+    background: #ffffff;
+  }
+
+  .m-cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+    color: #9ca3af;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .m-cart-empty p {
+    margin: 8px 0 0;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .m-cart-row {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .m-cart-row-top {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .m-cart-item-name {
+    color: #111827;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .m-cart-qty-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #mobileApp .m-qty-btn {
+    width: 26px;
+    height: 24px;
+    border-radius: 4px;
+    background: #f3f4f6;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d1d5db;
+  }
+
+  #mobileApp .m-qty-btn:active {
+    background: #e5e7eb;
+  }
+
+  .m-qty-val {
+    min-width: 18px;
+    text-align: center;
+    color: #111827;
+    font-size: 13px;
+  }
+
+  .m-cart-item-sub {
+    color: var(--griyo-blue);
+    text-align: right;
+    min-width: 68px;
+  }
+
+  .m-cart-row-mid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+
+  .m-cart-unit-price {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  #mobileApp .m-cart-del-btn {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 4px;
+    background: var(--griyo-red);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  #mobileApp .m-cart-del-btn:active {
+    background: #8e2322;
+  }
+
+  /* Ringkasan + Alur Pembayaran langsung di bawah total */
+  .m-cart-summary-pay {
+    border-top: 1px solid #d1d5db;
+    background: #ffffff;
+    padding: 10px 12px;
+    flex-shrink: 0;
+  }
+
+  .m-summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .m-summary-counts {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1.45;
+  }
+
+  .m-summary-total-box {
+    text-align: right;
+  }
+
+  .m-summary-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .m-summary-total-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  .m-summary-total-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .m-summary-change-row {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--griyo-blue);
+    margin-top: 2px;
+  }
+
+  .m-summary-change-row.kurang {
+    color: var(--griyo-red);
+  }
+
+  .m-pay-controls {
+    border-top: 1px dashed #e5e7eb;
+    padding-top: 8px;
+  }
+
+  .m-pay-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .m-pay-input-wrap label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #374151;
+    white-space: nowrap;
+  }
+
+  #mobileApp .m-pay-input-wrap input {
+    flex: 1;
+    background: #f9fafb;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+    text-align: right;
+    outline: none;
+  }
+
+  #mobileApp .m-pay-input-wrap input:focus {
+    border-color: var(--griyo-blue);
+    background: #ffffff;
+  }
+
+  .m-quick-cash {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  #mobileApp .m-quick-btn {
+    background: var(--griyo-gray-btn);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 7px 2px;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  #mobileApp .m-quick-btn.pas {
+    background: var(--griyo-blue-light);
+  }
+
+  #mobileApp .m-quick-btn.clear {
+    background: var(--griyo-red);
+  }
+
+  #mobileApp .m-quick-btn:active {
+    opacity: 0.85;
+  }
+
+  .m-cart-footer {
+    padding: 8px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #mobileApp .m-cart-addmore-btn {
+    grid-column: span 4 / span 4;
+    background: var(--griyo-red);
+    color: #ffffff;
+    height: 46px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+  }
+
+  #mobileApp .m-cart-pay-btn {
+    grid-column: span 8 / span 8;
+    background: var(--griyo-blue);
+    color: #ffffff;
+    height: 46px;
+    border-radius: 4px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  }
+
+  #mobileApp .m-cart-pay-btn:active {
+    background: var(--griyo-blue-light);
+    transform: scale(0.99);
+  }
+
+  .m-empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+  }
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #mobileApp {
+    display: none !important;
+  }
+}

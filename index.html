@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <title>Kasir Harian</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="mobile.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <div class="left-panel">
+        <div class="card">
+          <div class="katalog-header">
+  <h2>Katalog Produk</h2>
+
+  <div class="view-toggle">
+    <button>
+    Export CSV
+  </button>
+
+  <button>
+    Import CSV
+  </button>
+    <button
+      id="btnGridView"
+      class="view-btn active"
+      onclick="ubahTampilanProduk('grid')"
+    >
+      ▦ Grid
+    </button>
+
+    <button
+      id="btnListView"
+      class="view-btn"
+      onclick="ubahTampilanProduk('list')"
+    >
+      ☰ List
+    </button>
+
+    <button
+      class="logout-button"
+      onclick="window.location.href='/api/logout'"
+    >
+      🚪 Logout
+    </button>
+
+  </div>
+</div>
+
+          <div class="paging">
+            <button id="btnPrev" onclick="prevProduk()">◀ Prev</button>
+
+            <span id="halamanProduk">1 / 1</span>
+
+            <button id="btnNext" onclick="nextProduk()">Next ▶</button>
+          </div>
+
+          <div id="produkGrid"></div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="card">
+
+  <div class="kasir-topbar">
+
+    <h2>Transaksi</h2>
+
+  </div>
+
+  <div class="ringkasan">
+    <div>Total: Rp <span id="total">0</span></div>
+    <div>Kembalian: Rp <span id="kembalian">0</span></div>
+  </div>
+
+          <input
+            id="scanBarcode"
+            placeholder="Scan barcode di sini..."
+            autocomplete="off"
+          />
+
+          <div id="cartList"></div>
+
+          <input
+            id="bayar"
+            type="number"
+            placeholder="Uang Bayar"
+            oninput="updateKembalian()"
+          />
+
+          <div class="uang-cepat">
+            <button onclick="bayarPas()">Pas</button>
+
+            <button onclick="tambahBayar(5000)">5K</button>
+
+            <button onclick="tambahBayar(10000)">10K</button>
+
+            <button onclick="tambahBayar(20000)">20K</button>
+
+            <button onclick="tambahBayar(50000)">50K</button>
+
+            <button onclick="tambahBayar(100000)">100K</button>
+
+            <button onclick="resetBayar()">C</button>
+          </div>
+
+          <div class="row">
+            <button onclick="prosesBayar()" style="background: #f59e0b">
+              💰 Bayar
+            </button>
+            
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Produk</h2>
+
+          <input id="barcode" placeholder="Barcode" />
+          <input id="nama" placeholder="Nama Produk" oninput="this.value = this.value.toUpperCase()"/>
+          <input id="harga" type="number" placeholder="Harga" />
+
+          <button id="btnProduk" onclick="tambahProduk()">Tambah Produk</button>
+          <button id="btnBatal" style="display: none" onclick="batalEdit()">
+            Batal Edit
+          </button>
+         <div class="row">
+            <button onclick="sinkronProduk()">
+              🔄 Ambil data Produk
+            </button>
+
+            <button
+              onclick="samakanSpreadsheet()"
+              class="danger"
+            >
+              ⚠️ Simpan ke Spreadsheet
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="hapusSemuaProduk()"
+            class="danger"
+            style="margin-top: 6px;"
+          >
+            🗑️ Hapus Semua Produk
+          </button></div>
+
+          <input type="file" id="importFile" accept=".csv" hidden="" />
+
+          <input
+            id="cari"
+            placeholder="Cari produk atau scan barcode..."
+            oninput="cariProduk()"
+            onkeydown="
+              if (event.key === 'Enter') {
+                pilihProdukPertama();
+              }
+            "
+          />
+
+          <div id="hasilCari"></div>
+        </div>
+      </div>
+    </div>
+    <div id="editProdukPopup" style="display: none">
+      <div class="popup-box">
+        <h3>Edit Produk</h3>
+
+        <input id="editBarcode" readonly placeholder="Barcode" />
+
+        <input id="editNama" placeholder="Nama Produk" oninput="this.value = this.value.toUpperCase()"/>
+
+        <input id="editHarga" type="number" placeholder="Harga" />
+
+        <div class="popup-buttons">
+          <button onclick="simpanEditProduk()">Simpan</button>
+
+          <button class="danger" onclick="tutupEditProduk()">Batal</button>
+        </div>
+      </div>
+    </div>
+    <!-- ========================================================= -->
+    <!-- TAMPILAN KHUSUS MOBILE (MUNCUL DI LAYAR <= 768PX)         -->
+    <!-- ========================================================= -->
+    <div id="mobileApp" aria-label="Tampilan Mobile">
+      <div id="m-toast-box" class="m-hidden">
+        <div class="m-toast-pill">
+          <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span id="m-toast-message">Pesan</span>
+        </div>
+      </div>
+
+      <!-- SIDEBAR / NAVIGATION DRAWER -->
+      <div id="m-sidebar-overlay" class="m-hidden" onclick="mToggleDrawer(false)"></div>
+      <aside id="m-sidebar-drawer" aria-label="Menu Navigasi Mobile">
+        <div class="m-drawer-header">
+          <div class="m-drawer-logo">
+            <svg viewBox="0 0 100 100">
+              <path d="M12 48 L50 15 L88 48" fill="none" stroke="#A62C2B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 48 L40 33 L40 82 L22 82 Z" fill="#1B4382"/>
+              <path d="M43 31 L50 25 L57 31 L57 82 L43 82 Z" fill="#A62C2B"/>
+              <path d="M60 33 L78 48 L78 82 L60 82 Z" fill="#4A90E2"/>
+            </svg>
+          </div>
+          <div class="m-drawer-info">
+            <span class="m-drawer-role">Admin</span>
+            <span class="m-drawer-store">TOKO TIRTA KENCANA</span>
+            <div class="m-drawer-badge-wrap">
+              <span class="m-drawer-badge">
+                <svg class="m-icon-sm" style="width:12px;height:12px" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9l1-5h16l1 5v2a3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3 3 3 3 0 0 1-3-3V9zm2 6.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5a4.98 4.98 0 0 1-3-1 4.98 4.98 0 0 1-4 2 4.98 4.98 0 0 1-4-2 4.98 4.98 0 0 1-3 1z"/></svg>
+                <span>Toko</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="m-drawer-nav">
+          <button type="button" onclick="mNavigate('home')" data-menu="home" class="m-drawer-item active">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Home</span>
+          </button>
+          <button type="button" onclick="mNavigate('pos-select')" data-menu="pos-select" class="m-drawer-item">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-8.9-5h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4l-3.87 7H8.53L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2z"/></svg>
+            <span>Transaksi Baru</span>
+          </button>
+          <button type="button" onclick="mNavigate('products')" data-menu="products" class="m-drawer-item">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zm-9-11.5L18.5 8 12 11.7 5.5 8 12 4.5zM5 9.7l6 3.4v6.7l-6-3.4V9.7zm8 10.1v-6.7l6-3.4v6.7l-6 3.4z"/></svg>
+            <span>Produk</span>
+          </button>
+          <button type="button" onclick="mRunMenuAction(sinkronProduk)" class="m-drawer-item">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Ambil Data Produk</span>
+          </button>
+          <button type="button" onclick="mRunMenuAction(samakanSpreadsheet)" class="m-drawer-item">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Simpan ke Spreadsheet</span>
+          </button>
+          <button type="button" onclick="mRunMenuAction(exportCSV)" class="m-drawer-item">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" onclick="mRunMenuAction(mTriggerImportCSV)" class="m-drawer-item">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Import CSV</span>
+          </button>
+          <button type="button" onclick="mRunMenuAction(hapusSemuaProduk)" class="m-drawer-item danger-text">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Hapus Semua Produk</span>
+          </button>
+          <button type="button" onclick="window.location.href='/api/logout'" class="m-drawer-item danger-text">
+            <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- 1. HALAMAN UTAMA (HOME) -->
+      <section id="m-view-home" class="m-view">
+        <header class="m-header">
+          <div class="m-header-left">
+            <button type="button" onclick="mToggleDrawer(true)" class="m-icon-btn" aria-label="Buka Menu">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="m-header-actions">
+            <button type="button" onclick="mShowToast('TOKO TIRTA KENCANA')" class="m-icon-btn" aria-label="Info Toko">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </button>
+            <button type="button" onclick="sinkronProduk()" class="m-icon-btn" aria-label="Ambil Data Produk">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button type="button" onclick="window.location.href='/api/logout'" class="m-icon-btn" aria-label="Logout">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="m-home-body">
+          <span class="m-home-badge">TOKO TIRTA KENCANA</span>
+
+          <div class="m-home-hero">
+            <button type="button" onclick="mNavigate('pos-select')" class="m-hero-circle-btn" aria-label="Transaksi Baru">
+              <svg class="m-icon-xl" viewBox="0 0 24 24" fill="currentColor"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-8.9-5h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4l-3.87 7H8.53L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2z"/></svg>
+            </button>
+          </div>
+
+          <div class="m-home-circles">
+            <button type="button" onclick="mNavigate('products')" class="m-circle-menu-btn">
+              <div class="m-circle-menu-icon">
+                <svg class="m-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zm-9-11.5L18.5 8 12 11.7 5.5 8 12 4.5zM5 9.7l6 3.4v6.7l-6-3.4V9.7zm8 10.1v-6.7l6-3.4v6.7l-6 3.4z"/></svg>
+              </div>
+              <span class="m-circle-menu-label">Produk</span>
+            </button>
+
+            <button type="button" onclick="sinkronProduk()" class="m-circle-menu-btn">
+              <div class="m-circle-menu-icon">
+                <svg class="m-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </div>
+              <span class="m-circle-menu-label">Ambil Data</span>
+            </button>
+
+            <button type="button" onclick="samakanSpreadsheet()" class="m-circle-menu-btn">
+              <div class="m-circle-menu-icon">
+                <svg class="m-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              </div>
+              <span class="m-circle-menu-label">Simpan Sheet</span>
+            </button>
+          </div>
+
+          <div class="m-home-strip-wrap">
+            <div class="m-home-strip">
+              <button type="button" onclick="mNavigate('pos-cart')" class="m-strip-btn">
+                <div class="m-strip-box blue">
+                  <svg class="m-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+                <span class="m-strip-label blue">Keranjang</span>
+              </button>
+
+              <button type="button" onclick="mOpenProductForm()" class="m-strip-btn">
+                <div class="m-strip-box red">
+                  <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <span class="m-strip-label red">Tambah Produk</span>
+              </button>
+
+              <button type="button" onclick="exportCSV()" class="m-strip-btn">
+                <div class="m-strip-box blue">
+                  <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </div>
+                <span class="m-strip-label blue">Export CSV</span>
+              </button>
+
+              <button type="button" onclick="mTriggerImportCSV()" class="m-strip-btn">
+                <div class="m-strip-box red">
+                  <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="m-strip-label red">Import CSV</span>
+              </button>
+
+              <button type="button" onclick="hapusSemuaProduk()" class="m-strip-btn">
+                <div class="m-strip-box red">
+                  <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </div>
+                <span class="m-strip-label red">Hapus Produk</span>
+              </button>
+
+              <button type="button" onclick="window.location.href='/api/logout'" class="m-strip-btn">
+                <div class="m-strip-box blue">
+                  <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </div>
+                <span class="m-strip-label blue">Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HALAMAN DAFTAR PRODUK -->
+      <section id="m-view-products" class="m-view m-hidden">
+        <header class="m-header">
+          <div class="m-header-left">
+            <button type="button" onclick="mToggleDrawer(true)" class="m-icon-btn" aria-label="Buka Menu">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <h1 class="m-header-title">Produk</h1>
+          </div>
+          <div class="m-header-actions">
+            <button type="button" onclick="mToggleProductSearch()" class="m-icon-btn" aria-label="Cari Produk">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button type="button" onclick="mSortProducts()" class="m-icon-btn" aria-label="Urutkan Produk">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7"/><path d="M3 12h5"/><path d="M3 18h3"/><path d="M17 4v16"/><polyline points="13 16 17 20 21 16"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="m-product-search-bar" class="m-search-bar m-hidden">
+          <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="m-product-search-input" oninput="mRenderProductList(true)" placeholder="Cari nama atau barcode..." autocomplete="off" />
+          <button type="button" onclick="mToggleProductSearch()" class="m-search-close">TUTUP</button>
+        </div>
+
+        <div class="m-subbar">
+          <span id="m-product-count-label">Produk: 0</span>
+        </div>
+
+        <div id="m-product-list-container" class="m-scroll-list"></div>
+
+        <button type="button" onclick="mOpenProductForm()" class="m-fab" aria-label="Tambah Produk">
+          <svg class="m-icon" style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </section>
+
+      <!-- 3. HALAMAN FORM TAMBAH / EDIT PRODUK -->
+      <section id="m-view-product-form" class="m-view m-hidden">
+        <header class="m-header">
+          <div class="m-header-left">
+            <button type="button" onclick="mNavigate('products')" class="m-icon-btn" aria-label="Kembali">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <h1 id="m-form-product-title" class="m-header-title">Tambah Produk</h1>
+          </div>
+        </header>
+
+        <div class="m-form-scroll">
+          <div class="m-form-row">
+            <div class="m-form-icon">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="m-form-field">
+              <label class="m-form-label" for="m-form-prod-name">Nama Produk</label>
+              <input type="text" id="m-form-prod-name" placeholder="Nama Produk" oninput="this.value = this.value.toUpperCase()" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="m-form-row">
+            <div class="m-form-icon">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            </div>
+            <div class="m-form-field">
+              <label class="m-form-label" for="m-form-prod-harga">Harga</label>
+              <input type="number" id="m-form-prod-harga" placeholder="0" min="0" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="m-form-row">
+            <div class="m-form-icon">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M2 6h2v12H2V6zm3 0h1v12H5V6zm2 0h2v12H7V6zm3 0h1v12h-1V6zm2 0h2v12h-2V6zm3 0h1v12h-1V6zm2 0h3v12h-3V6zm4 0h1v12h-1V6z"/></svg>
+            </div>
+            <div class="m-form-field">
+              <label class="m-form-label" for="m-form-prod-barcode">Barcode</label>
+              <input type="text" id="m-form-prod-barcode" placeholder="Barcode (kosongkan = PLU otomatis)" autocomplete="off" />
+            </div>
+            <button type="button" onclick="document.getElementById('m-form-prod-barcode').value=''" class="m-clear-circle" aria-label="Hapus Barcode">×</button>
+          </div>
+
+          <div id="m-form-delete-wrap" class="m-form-delete-wrap m-hidden">
+            <button type="button" onclick="mDeleteEditingProduct()" class="m-delete-prod-btn">
+              <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <span>Hapus Produk Ini</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="m-bottom-action">
+          <button type="button" onclick="mSaveProduct()" class="m-primary-save-btn">
+            <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>SIMPAN</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. HALAMAN TRANSAKSI BARU (PILIH PRODUK) -->
+      <section id="m-view-pos-select" class="m-view m-hidden">
+        <header class="m-header">
+          <div class="m-header-left">
+            <button type="button" onclick="mToggleDrawer(true)" class="m-icon-btn" aria-label="Buka Menu">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <h1 class="m-header-title">Transaksi Baru</h1>
+          </div>
+          <div class="m-header-actions">
+            <button type="button" onclick="mSortProducts()" class="m-icon-btn" aria-label="Urutkan Produk">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7"/><path d="M3 12h5"/><path d="M3 18h3"/><path d="M17 4v16"/><polyline points="13 16 17 20 21 16"/></svg>
+            </button>
+            <button type="button" onclick="mNavigate('home')" class="m-icon-btn" aria-label="Home">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="m-pos-toolbar">
+          <button type="button" onclick="mNavigate('pos-cart')" class="m-pos-tool-btn m-col-6">
+            <svg class="m-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <span id="m-pos-cart-badge" class="m-cart-badge">0</span>
+          </button>
+          <button type="button" onclick="mTogglePosBarcode()" class="m-pos-tool-btn m-col-3" aria-label="Scan Barcode">
+            <svg class="m-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M2 6h2v12H2V6zm3 0h1v12H5V6zm2 0h2v12H7V6zm3 0h1v12h-1V6zm2 0h2v12h-2V6zm3 0h1v12h-1V6zm2 0h3v12h-3V6zm4 0h1v12h-1V6z"/></svg>
+          </button>
+          <button type="button" onclick="mTogglePosSearch()" class="m-pos-tool-btn m-col-3" aria-label="Cari Barang">
+            <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </div>
+
+        <div id="m-pos-barcode-bar" class="m-pos-barcode-bar m-hidden">
+          <svg class="m-icon-sm" viewBox="0 0 24 24" fill="#1B4382"><path d="M2 6h2v12H2V6zm3 0h1v12H5V6zm2 0h2v12H7V6zm3 0h1v12h-1V6zm2 0h2v12h-2V6zm3 0h1v12h-1V6zm2 0h3v12h-3V6zm4 0h1v12h-1V6z"/></svg>
+          <input type="text" id="m-scanBarcode" placeholder="Scan atau ketik barcode..." autocomplete="off" />
+          <button type="button" onclick="mTogglePosBarcode()" class="m-search-close">X</button>
+        </div>
+
+        <div id="m-pos-search-bar" class="m-search-bar m-hidden">
+          <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="m-pos-search-input" oninput="mRenderPosProductList(true)" placeholder="Ketik nama atau barcode..." autocomplete="off" />
+          <button type="button" onclick="mTogglePosSearch()" class="m-search-close">X</button>
+        </div>
+
+        <div id="m-pos-product-list" class="m-pos-list"></div>
+      </section>
+
+      <!-- 5. HALAMAN KERANJANG & PEMBAYARAN -->
+      <section id="m-view-pos-cart" class="m-view m-hidden">
+        <header class="m-header">
+          <div class="m-header-left">
+            <button type="button" onclick="mNavigate('pos-select')" class="m-icon-btn" aria-label="Kembali ke Pilih Produk">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <h1 class="m-header-title">Transaksi Baru</h1>
+          </div>
+          <div class="m-header-actions">
+            <button type="button" onclick="printStruk()" class="m-icon-btn" aria-label="Cetak Struk Terakhir">
+              <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="m-cart-items-container" class="m-cart-list"></div>
+
+        <!-- Ringkasan Total + Alur Pembayaran langsung di bawah ringkasan total -->
+        <div class="m-cart-summary-pay">
+          <div class="m-summary-top">
+            <div class="m-summary-counts">
+              <div id="m-cart-summary-products">Produk: 0</div>
+              <div id="m-cart-summary-items">Jumlah item: 0</div>
+            </div>
+            <div class="m-summary-total-box">
+              <div class="m-summary-total-row">
+                <span class="m-summary-total-label">Total</span>
+                <span id="m-cart-total-amount" class="m-summary-total-val">Rp 0</span>
+              </div>
+              <div id="m-kembalian-row" class="m-summary-change-row">
+                Kembalian: Rp <span id="m-kembalian">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-pay-controls">
+            <div class="m-pay-input-wrap">
+              <label for="m-bayar">Uang Bayar</label>
+              <input type="number" id="m-bayar" placeholder="0" min="0" inputmode="numeric" oninput="mSyncBayarFromMobile()" />
+            </div>
+            <div class="m-quick-cash">
+              <button type="button" onclick="mBayarPas()" class="m-quick-btn pas">Pas</button>
+              <button type="button" onclick="mTambahBayar(5000)" class="m-quick-btn">5K</button>
+              <button type="button" onclick="mTambahBayar(10000)" class="m-quick-btn">10K</button>
+              <button type="button" onclick="mTambahBayar(20000)" class="m-quick-btn">20K</button>
+              <button type="button" onclick="mTambahBayar(50000)" class="m-quick-btn">50K</button>
+              <button type="button" onclick="mTambahBayar(100000)" class="m-quick-btn">100K</button>
+              <button type="button" onclick="mResetBayar()" class="m-quick-btn clear">C</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-cart-footer">
+          <button type="button" onclick="mNavigate('pos-select')" class="m-cart-addmore-btn">
+            <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Produk</span>
+          </button>
+          <button type="button" onclick="mProsesBayar()" class="m-cart-pay-btn">
+            <span>BAYAR</span>
+            <svg class="m-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Area struk khusus printer thermal 58 mm -->
+    <div id="strukPrint" aria-hidden="true"></div>
+    <script src="script.js"></script>
+    <div id="popup" style="display: none">
+      <div class="popup-box">
+        <h3 id="popupTitle">Informasi</h3>
+
+        <p id="popupMessage"></p>
+
+        <div class="popup-buttons">
+  <button id="popupOk">OK</button>
+
+  <button
+    id="popupPrint"
+    class="success"
+    style="display: none"
+    onclick="printStruk()"
+  >
+    🖨️ Print
+  </button>
+
+  <button
+    id="popupCancel"
+    class="danger"
+    style="display: none"
+  >
+    Batal
+  </button>
+</div>
+      </div>
+    </div>
+    <script src="mobile.js"></script>
+  </body>
+</html>
