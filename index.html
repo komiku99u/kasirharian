@@ -120,6 +120,7 @@
           <input id="barcode" placeholder="Barcode" />
           <input id="nama" placeholder="Nama Produk" oninput="this.value = this.value.toUpperCase()"/>
           <input id="harga" type="number" placeholder="Harga" />
+          <div id="produkDuplikatInfo" class="duplikat-warning" style="display: none"></div>
 
           <button id="btnProduk" onclick="tambahProduk()">Tambah Produk</button>
           <button id="btnBatal" style="display: none" onclick="batalEdit()">
@@ -433,8 +434,10 @@
               <label class="m-form-label" for="m-form-prod-barcode">Barcode</label>
               <input type="text" id="m-form-prod-barcode" placeholder="Barcode (kosongkan = PLU otomatis)" autocomplete="off" />
             </div>
-            <button type="button" onclick="document.getElementById('m-form-prod-barcode').value=''" class="m-clear-circle" aria-label="Hapus Barcode">×</button>
+            <button type="button" onclick="document.getElementById('m-form-prod-barcode').value=''; mUpdateDuplikatWarning();" class="m-clear-circle" aria-label="Hapus Barcode">×</button>
           </div>
+
+          <div id="m-form-duplikat-info" class="m-duplikat-warning m-hidden"></div>
 
           <div id="m-form-delete-wrap" class="m-form-delete-wrap m-hidden">
             <button type="button" onclick="mDeleteEditingProduct()" class="m-delete-prod-btn">
