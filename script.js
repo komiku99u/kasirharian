@@ -369,6 +369,12 @@ async function simpanEditProduk() {
     return;
   }
 
+  const { duplikatNama } = cekDuplikatProduk("", nama, editProdukIndex);
+  if (duplikatNama) {
+    showAlert(formatPesanDuplikatProduk(null, duplikatNama));
+    return;
+  }
+
   const produk =
     products[editProdukIndex];
 
@@ -443,6 +449,78 @@ async function simpanEditProduk() {
 }
 
 
+function cekDuplikatProduk(barcode, nama, excludeIndex = -1) {
+  const cleanBarcode = String(barcode || "").trim().toLowerCase();
+  const cleanNama = String(nama || "").trim().toUpperCase();
+
+  let duplikatBarcode = null;
+  let duplikatNama = null;
+
+  for (let i = 0; i < products.length; i++) {
+    if (i === excludeIndex) continue;
+    const p = products[i];
+
+    if (
+      cleanBarcode &&
+      String(p.barcode || "").trim().toLowerCase() === cleanBarcode &&
+      !duplikatBarcode
+    ) {
+      duplikatBarcode = p;
+    }
+
+    if (
+      cleanNama &&
+      String(p.nama || "").trim().toUpperCase() === cleanNama &&
+      !duplikatNama
+    ) {
+      duplikatNama = p;
+    }
+
+    if (duplikatBarcode && duplikatNama) break;
+  }
+
+  return { duplikatBarcode, duplikatNama };
+}
+
+function formatPesanDuplikatProduk(duplikatBarcode, duplikatNama) {
+  const bagian = [];
+
+  if (duplikatBarcode) {
+    bagian.push(
+      `Barcode "${duplikatBarcode.barcode}" sudah terdaftar untuk produk "${duplikatBarcode.nama}" (Rp ${rupiah(duplikatBarcode.harga)}).`
+    );
+  }
+
+  if (duplikatNama) {
+    bagian.push(
+      `Nama barang "${duplikatNama.nama}" sudah ada (Barcode: ${duplikatNama.barcode || "-"}, Rp ${rupiah(duplikatNama.harga)}).`
+    );
+  }
+
+  return bagian.join("\n\n");
+}
+
+function updatePeringatanDuplikatProduk() {
+  const infoEl = document.getElementById("produkDuplikatInfo");
+  const barcodeEl = document.getElementById("barcode");
+  const namaEl = document.getElementById("nama");
+  if (!infoEl || !barcodeEl || !namaEl) return;
+
+  const { duplikatBarcode, duplikatNama } = cekDuplikatProduk(
+    barcodeEl.value,
+    namaEl.value,
+    editIndex
+  );
+
+  if (duplikatBarcode || duplikatNama) {
+    infoEl.textContent = "⚠️ " + formatPesanDuplikatProduk(duplikatBarcode, duplikatNama);
+    infoEl.style.display = "block";
+  } else {
+    infoEl.textContent = "";
+    infoEl.style.display = "none";
+  }
+}
+
 function tambahProduk() {
   let barcode = document.getElementById("barcode").value.trim();
   
@@ -451,6 +529,17 @@ function tambahProduk() {
 
   if (!nama || !harga) {
     showAlert("Lengkapi data produk");
+    return;
+  }
+
+  const { duplikatBarcode, duplikatNama } = cekDuplikatProduk(
+    barcode,
+    nama,
+    editIndex
+  );
+
+  if (duplikatBarcode || duplikatNama) {
+    showAlert(formatPesanDuplikatProduk(duplikatBarcode, duplikatNama));
     return;
   }
 
@@ -487,6 +576,7 @@ function tambahProduk() {
   document.getElementById("barcode").value = "";
   document.getElementById("nama").value = "";
   document.getElementById("harga").value = "";
+  updatePeringatanDuplikatProduk();
 }
 
 function hapusProduk(index) {
@@ -538,6 +628,8 @@ function editProduk(index) {
   document.getElementById(
     "btnBatal"
   ).style.display = "block";
+
+  updatePeringatanDuplikatProduk();
 
   window.scrollTo({
     top: 0,
@@ -697,6 +789,8 @@ function batalEdit() {
 
   btnBatal.style.display =
     "none";
+
+  updatePeringatanDuplikatProduk();
 }
 
 
@@ -1261,6 +1355,34 @@ scanInput.addEventListener(
   }
 );
 
+
+/* =========================================================
+   CEK DUPLIKAT SAAT INPUT PRODUK (PC)
+   ========================================================= */
+
+const formBarcodeInput = document.getElementById("barcode");
+const formNamaInput = document.getElementById("nama");
+
+if (formBarcodeInput) {
+  formBarcodeInput.addEventListener("input", updatePeringatanDuplikatProduk);
+  formBarcodeInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      const { duplikatBarcode } = cekDuplikatProduk(
+        formBarcodeInput.value,
+        "",
+        editIndex
+      );
+      if (duplikatBarcode) {
+        e.preventDefault();
+        showAlert(formatPesanDuplikatProduk(duplikatBarcode, null));
+      }
+    }
+  });
+}
+
+if (formNamaInput) {
+  formNamaInput.addEventListener("input", updatePeringatanDuplikatProduk);
+}
 
 /* =========================================================
    LOAD AWAL
