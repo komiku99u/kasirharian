@@ -237,7 +237,30 @@ function mOpenProductForm(index = null) {
     deleteWrap.classList.add("m-hidden");
   }
 
+  mUpdateDuplikatWarning();
   mNavigate("product-form");
+}
+
+function mUpdateDuplikatWarning() {
+  const infoEl = document.getElementById("m-form-duplikat-info");
+  const barcodeEl = document.getElementById("m-form-prod-barcode");
+  const nameEl = document.getElementById("m-form-prod-name");
+  if (!infoEl || !barcodeEl || !nameEl) return;
+
+  const excludeIdx = mEditingProductIndex !== null ? mEditingProductIndex : -1;
+  const { duplikatBarcode, duplikatNama } = cekDuplikatProduk(
+    barcodeEl.value,
+    nameEl.value,
+    excludeIdx
+  );
+
+  if (duplikatBarcode || duplikatNama) {
+    infoEl.textContent = "⚠️ " + formatPesanDuplikatProduk(duplikatBarcode, duplikatNama);
+    infoEl.classList.remove("m-hidden");
+  } else {
+    infoEl.textContent = "";
+    infoEl.classList.add("m-hidden");
+  }
 }
 
 function mSaveProduct() {
@@ -247,6 +270,13 @@ function mSaveProduct() {
 
   if (!nama || !harga) {
     showAlert("Lengkapi data produk");
+    return;
+  }
+
+  const excludeIdx = mEditingProductIndex !== null ? mEditingProductIndex : -1;
+  const { duplikatBarcode, duplikatNama } = cekDuplikatProduk(barcode, nama, excludeIdx);
+  if (duplikatBarcode || duplikatNama) {
+    showAlert(formatPesanDuplikatProduk(duplikatBarcode, duplikatNama));
     return;
   }
 
@@ -578,6 +608,25 @@ function refreshMobileUI() {
         }
       }
     });
+  }
+
+  const mFormBarcode = document.getElementById("m-form-prod-barcode");
+  const mFormName = document.getElementById("m-form-prod-name");
+  if (mFormBarcode) {
+    mFormBarcode.addEventListener("input", mUpdateDuplikatWarning);
+    mFormBarcode.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const excludeIdx = mEditingProductIndex !== null ? mEditingProductIndex : -1;
+        const { duplikatBarcode } = cekDuplikatProduk(mFormBarcode.value, "", excludeIdx);
+        if (duplikatBarcode) {
+          e.preventDefault();
+          showAlert(formatPesanDuplikatProduk(duplikatBarcode, null));
+        }
+      }
+    });
+  }
+  if (mFormName) {
+    mFormName.addEventListener("input", mUpdateDuplikatWarning);
   }
 
   // Mulai di halaman Home dan render awal
