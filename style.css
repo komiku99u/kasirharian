@@ -282,7 +282,7 @@ button {
   #strukPrint {
     display: block !important;
     position: absolute;
-    left: -2mm;
+    left: -3mm;
     top: 0;
     width: 58mm;
     margin: 0;
