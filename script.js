@@ -327,129 +327,49 @@ function tutupEditProduk() {
   editProdukIndex = -1;
 }
 
-
-async function simpanEditProduk() {
-  const btnSimpan =
-    document.querySelector(
-      "#editProdukPopup .popup-buttons button"
-    );
-
-  const btnBatal =
-    document.querySelector(
-      "#editProdukPopup .danger"
-    );
-
-  btnSimpan.disabled = true;
-  btnBatal.disabled = true;
-
-  btnSimpan.textContent =
-    "⏳ Menyimpan...";
-
+function simpanEditProduk() {
   if (editProdukIndex < 0) {
     return;
   }
 
-  const nama =
-    document.getElementById(
-      "editNama"
-    ).value.trim().toUpperCase();
+  const nama = document
+    .getElementById("editNama")
+    .value.trim()
+    .toUpperCase();
 
-  const harga =
-    Number(
-      document.getElementById(
-        "editHarga"
-      ).value
-    );
+  const harga = Number(
+    document.getElementById("editHarga").value
+  );
 
   if (!nama || !harga) {
-    showAlert(
-      "Nama dan harga wajib diisi"
-    );
-
+    showAlert("Nama dan harga wajib diisi");
     return;
   }
 
-  const { duplikatNama } = cekDuplikatProduk("", nama, editProdukIndex);
+  const { duplikatNama } = cekDuplikatProduk(
+    "",
+    nama,
+    editProdukIndex
+  );
+
   if (duplikatNama) {
-    showAlert(formatPesanDuplikatProduk(null, duplikatNama));
+    showAlert(
+      formatPesanDuplikatProduk(null, duplikatNama)
+    );
     return;
   }
 
-  const produk =
-    products[editProdukIndex];
+  const produk = products[editProdukIndex];
+  produk.nama = nama;
+  produk.harga = harga;
 
-  const data = {
-    barcode: produk.barcode,
-    nama: nama,
-    harga: harga,
-  };
+  saveProducts();
+  renderProdukGrid();
+  cariProduk();
+  tutupEditProduk();
 
-  try {
-    const url =
-      `https://script.google.com/macros/s/AKfycbzTLMB4ZQBHozoLVMIaKXhQALfbXbiEb2Fmg792LYj9BtILo669V1l8-4XfNtfIJJs/exec` +
-      `?action=update` +
-      `&barcode=${encodeURIComponent(
-        produk.barcode
-      )}` +
-      `&nama=${encodeURIComponent(
-        nama
-      )}` +
-      `&harga=${encodeURIComponent(
-        harga
-      )}`;
-
-    const res =
-      await fetch(url);
-
-    const hasil =
-      await res.json();
-
-    if (!hasil.success) {
-      showAlert(
-        "Gagal memperbarui Spreadsheet"
-      );
-
-      return;
-    }
-
-    produk.nama = nama;
-
-    produk.harga = harga;
-
-    saveProducts();
-
-    renderProdukGrid();
-
-    cariProduk();
-
-    btnSimpan.disabled = false;
-    btnBatal.disabled = false;
-
-    btnSimpan.textContent =
-      "Simpan";
-
-    tutupEditProduk();
-
-    showAlert(
-      "Produk berhasil diperbarui"
-    );
-  } catch (err) {
-    console.error(err);
-
-    showAlert(
-      "Tidak dapat terhubung ke Apps Script"
-    );
-  } finally {
-    btnSimpan.disabled = false;
-    btnBatal.disabled = false;
-
-    btnSimpan.textContent =
-      "Simpan";
-  }
-}
-
-
-function cekDuplikatProduk(barcode, nama, excludeIndex = -1) {
+  showAlert("Produk berhasil diperbarui di penyimpanan lokal");
+}function cekDuplikatProduk(barcode, nama, excludeIndex = -1) {
   const cleanBarcode = String(barcode || "").trim().toLowerCase();
   const cleanNama = String(nama || "").trim().toUpperCase();
 
