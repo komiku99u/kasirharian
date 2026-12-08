@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Harga Ecer Warung</title>
+  <style>
+    :root {
+      /* Dark Mode Palette (Slate & Emerald) */
+      --bg: #020617;            /* slate-950 */
+      --surface: #0f172a;       /* slate-900 */
+      --surface-alt: #1e293b;   /* slate-800 */
+      --border: #334155;        /* slate-700 */
+      --border-subtle: #1e293b; /* slate-800 */
+      --border-focus: #10b981;  /* emerald-500 */
+      --text: #f8fafc;          /* slate-50 */
+      --text-muted: #94a3b8;    /* slate-400 */
+      --primary: #10b981;       /* emerald-500 */
+      --primary-hover: #059669; /* emerald-600 */
+      --primary-text: #022c22;  /* emerald-950 */
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --accent: #fbbf24;        /* amber-400 */
+      --accent-soft: rgba(251, 191, 36, 0.14);
+      --info: #38bdf8;          /* sky-400 */
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --success: #34d399;       /* emerald-400 */
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --danger: #f87171;        /* red-400 */
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .app-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
+      gap: 10px;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      border: 1px solid #065f46;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ecfdf5;
+    }
+
+    header p {
+      margin: 1px 0 0;
+      font-size: 0.74rem;
+      color: #a7f3d0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-nav-tabs {
+      display: none;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mobile-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-reset-top {
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-reset-top:hover,
+    .btn-reset-top:active {
+      background: #1e293b;
+      border-color: var(--primary);
+      color: var(--success);
+    }
+
+    /* Main 3-Column Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.95fr;
+      gap: 10px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .card-title {
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+
+    label span.hint {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .prefix {
+      position: absolute;
+      left: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"] {
+      width: 100%;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #020617;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input::placeholder {
+      color: #475569;
+    }
+
+    input.has-prefix {
+      padding-left: 36px;
+    }
+
+    input.uppercase-input {
+      text-transform: uppercase;
+      font-size: 0.88rem;
+    }
+
+    input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+    }
+
+    /* Preset Buttons */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .preset-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 30px;
+      text-align: center;
+      transition: all 0.12s;
+    }
+
+    .preset-btn:hover,
+    .preset-btn:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--success);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Total Unit Pill */
+    .total-unit-bar {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .total-unit-bar strong {
+      color: var(--info);
+      font-size: 0.84rem;
+    }
+
+    /* Mode Switcher */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #020617;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 6px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Modal Summary Banner */
+    .modal-banner {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-banner.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-label {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+    }
+
+    .modal-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--success);
+      margin-top: 1px;
+    }
+
+    .modal-sub {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+
+    /* Recommendation Cards */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .rec-card {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      background: #020617;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .rec-card:hover {
+      border-color: var(--primary);
+      background: #0b1324;
+    }
+
+    .rec-card.selected {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .rec-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .rec-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-thin {
+      background: var(--info-soft);
+      color: var(--info);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-std {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .badge-high {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .rec-price {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .rec-details {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 3px;
+    }
+
+    .rec-details strong {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    /* Custom Price Simulator */
+    .custom-box {
+      background: #020617;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .custom-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .step-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .step-btn {
+      padding: 7px 5px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .step-btn:hover,
+    .step-btn:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--success);
+    }
+
+    .custom-result {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--success-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .custom-result.loss {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .custom-result .profit-main {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .custom-result.loss .profit-main {
+      color: var(--danger);
+    }
+
+    .custom-result .profit-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Primary Action Button */
+    .btn-save {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-save:active {
+      transform: scale(0.99);
+    }
+
+    /* History List (Internal Scroll Only) */
+    .history-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: all 0.12s;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--primary);
+      color: var(--success);
+    }
+
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: var(--danger-soft);
+    }
+
+    .btn-sm.danger:hover {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .history-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .history-list::-webkit-scrollbar-track {
+      background: #020617;
+      border-radius: 999px;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      background: #020617;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .history-info h4 {
+      margin: 0 0 2px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .history-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .history-meta strong {
+      color: var(--accent);
+    }
+
+    .history-meta .profit-tag {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .btn-del-row {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s;
+    }
+
+    .btn-del-row:hover {
+      background: rgba(248, 113, 113, 0.25);
+      color: #fecaca;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      padding: 16px 10px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--primary);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive Tablet & Mobile Single-Screen Fit (No Page Scroll) */
+    @media (max-width: 1024px) {
+      .app-shell {
+        padding: 7px 8px;
+        gap: 7px;
+      }
+
+      header {
+        padding: 7px 10px;
+      }
+
+      header h1 {
+        font-size: 0.94rem;
+      }
+
+      header p {
+        display: none;
+      }
+
+      .mobile-nav-tabs {
+        display: flex;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        gap: 7px;
+      }
+
+      .workspace[data-mobile-view="calc"] .col-history {
+        display: none;
+      }
+
+      .workspace[data-mobile-view="history"] .col-input,
+      .workspace[data-mobile-view="history"] .col-result {
+        display: none;
+      }
+
+      .workspace[data-mobile-view="history"] {
+        grid-template-rows: 1fr;
+      }
+
+      .card {
+        padding: 8px 10px;
+      }
+
+      .card-title {
+        font-size: 0.78rem;
+        margin-bottom: 5px;
+      }
+
+      .card-body {
+        gap: 5px;
+      }
+
+      label {
+        font-size: 0.7rem;
+        margin-bottom: 2px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="tel"] {
+        font-size: 0.88rem;
+        padding: 6px 8px;
+      }
+
+      input.has-prefix {
+        padding-left: 30px;
+      }
+
+      .prefix {
+        left: 9px;
+        font-size: 0.8rem;
+      }
+
+      .presets {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin-top: 3px;
+        gap: 3px;
+      }
+
+      .presets::-webkit-scrollbar {
+        display: none;
+      }
+
+      .preset-btn {
+        padding: 3px 6px;
+        font-size: 0.68rem;
+        min-width: 26px;
+        flex-shrink: 0;
+      }
+
+      .total-unit-bar {
+        padding: 5px 8px;
+        font-size: 0.7rem;
+      }
+
+      .modal-banner {
+        padding: 6px 9px;
+      }
+
+      .modal-value {
+        font-size: 0.95rem;
+      }
+
+      .rec-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+
+      .rec-card {
+        padding: 5px 6px;
+      }
+
+      .rec-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        margin-bottom: 2px;
+      }
+
+      .rec-badge {
+        font-size: 0.58rem;
+        padding: 1px 5px;
+      }
+
+      .rec-price {
+        font-size: 0.86rem;
+      }
+
+      .rec-details {
+        flex-direction: column;
+        gap: 1px;
+        font-size: 0.65rem;
+        padding-top: 2px;
+      }
+
+      .custom-box {
+        padding: 6px 8px;
+      }
+
+      .custom-result {
+        margin-top: 4px;
+        padding: 4px 7px;
+      }
+
+      .custom-result .profit-main,
+      .custom-result .profit-sub {
+        font-size: 0.72rem;
+      }
+
+      .btn-save {
+        padding: 7px 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header>
+      <div>
+        <h1>Kalkulator Ecer Warung</h1>
+        <p>Tampilan 1 layar penuh &bull; Hitung cepat modal, rekomendasi jual & catatan belanja</p>
+      </div>
+      <div class="header-actions">
+        <div class="mobile-nav-tabs" id="mobileNavTabs">
+          <button type="button" class="mobile-tab-btn active" data-view="calc">Hitung</button>
+          <button type="button" class="mobile-tab-btn" data-view="history">Catatan (<span id="mobileHistoryBadge">0</span>)</button>
+        </div>
+        <button type="button" class="btn-reset-top" id="btnResetForm">Reset</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Single-Screen Workspace -->
+    <main class="workspace" id="workspace" data-mobile-view="calc">
+      <!-- Kolom 1: Input Barang & Kemasan -->
+      <section class="card col-input">
+        <div class="card-title">1. Data Kulakan & Kemasan</div>
+        <div class="card-body">
+          <div class="two-col">
+            <div class="form-group">
+              <label for="productName">Nama Barang <span class="hint">(opsional)</span></label>
+              <input type="text" id="productName" class="uppercase-input" placeholder="Cth: Kecap Tombro" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label for="buyPrice">Harga Beli <span class="hint">(dus/bal/pak)</span></label>
+              <div class="input-wrap">
+                <span class="prefix">Rp</span>
+                <input type="tel" id="buyPrice" class="has-prefix" inputmode="numeric" placeholder="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label for="packQty">Jumlah Pack / Renteng</label>
+              <input type="tel" id="packQty" inputmode="numeric" placeholder="0" />
+              <div class="presets" data-target="packQty">
+                <button type="button" class="preset-btn" data-val="1">1</button>
+                <button type="button" class="preset-btn" data-val="10">10</button>
+                <button type="button" class="preset-btn" data-val="12">12</button>
+                <button type="button" class="preset-btn" data-val="20">20</button>
+                <button type="button" class="preset-btn" data-val="24">24</button>
+                <button type="button" class="preset-btn" data-val="25">25</button>
+                <button type="button" class="preset-btn" data-val="30">30</button>
+                <button type="button" class="preset-btn" data-val="40">40</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="unitPerPack">Isi / Pack <span class="hint">(1=satuan)</span></label>
+              <input type="tel" id="unitPerPack" inputmode="numeric" placeholder="0" />
+              <div class="presets" data-target="unitPerPack">
+                <button type="button" class="preset-btn" data-val="1">1</button>
+                <button type="button" class="preset-btn" data-val="6">6</button>
+                <button type="button" class="preset-btn" data-val="10">10</button>
+                <button type="button" class="preset-btn" data-val="12">12</button>
+                <button type="button" class="preset-btn" data-val="20">20</button>
+                <button type="button" class="preset-btn" data-val="24">24</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="total-unit-bar">
+            <span>Total keseluruhan isi:</span>
+            <strong id="totalUnitFormula">-</strong>
+          </div>
+
+          <button type="button" class="btn-save" id="btnSaveHistory">+ Simpan ke Catatan</button>
+        </div>
+      </section>
+
+      <!-- Kolom 2: Modal, Rekomendasi & Simulasi -->
+      <section class="card col-result">
+        <div class="card-title">
+          <span>2. Modal & Rekomendasi Harga Jual</span>
+        </div>
+        <div class="card-body">
+          <!-- Ringkasan Modal -->
+          <div class="modal-banner single-col" id="modalBanner">
+            <div class="modal-item hidden" id="packModalBox">
+              <span class="modal-label">Modal / Renteng (Pack)</span>
+              <span class="modal-value" id="packModalVal">Rp 0</span>
+              <span class="modal-sub" id="packModalSub">-</span>
+            </div>
+            <div class="modal-item">
+              <span class="modal-label">Modal / Biji (Sachet)</span>
+              <span class="modal-value" id="unitModalVal">Rp 0</span>
+              <span class="modal-sub" id="unitModalSub">-</span>
+            </div>
+          </div>
+
+          <!-- Mode Hitung Jual -->
+          <div id="sellTargetToggle" class="hidden">
+            <div class="mode-tabs">
+              <button type="button" class="mode-btn active" data-target="unit" id="targetUnitBtn">Jual Eceran per Biji</button>
+              <button type="button" class="mode-btn" data-target="pack" id="targetPackBtn">Jual per Renteng/Pack</button>
+            </div>
+          </div>
+
+          <!-- 3 Kartu Rekomendasi -->
+          <div class="rec-grid" id="recGrid"></div>
+
+          <!-- Simulasi Harga Manual -->
+          <div class="custom-box">
+            <label for="customSellPrice">Simulasi Harga Manual <span class="hint">(klik kartu di atas atau ketik)</span></label>
+            <div class="custom-row">
+              <div class="input-wrap">
+                <span class="prefix">Rp</span>
+                <input type="tel" id="customSellPrice" class="has-prefix" inputmode="numeric" placeholder="0" />
+              </div>
+              <div class="step-buttons">
+                <button type="button" class="step-btn" data-step="-500">-500</button>
+                <button type="button" class="step-btn" data-step="500">+500</button>
+                <button type="button" class="step-btn" data-step="1000">+1rb</button>
+                <button type="button" class="step-btn" data-step="2000">+2rb</button>
+              </div>
+            </div>
+            <div class="custom-result" id="customResultBox">
+              <span class="profit-main" id="customProfitUnit">Untung: Rp 0 / biji (0%)</span>
+              <span class="profit-sub" id="customProfitTotal">Total: Rp 0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom 3: Catatan Belanja (Scroll Internal Mandiri) -->
+      <section class="card col-history">
+        <div class="card-title">
+          <span>3. Catatan (<span id="historyCount">0</span>)</span>
+          <div class="history-actions">
+            <button type="button" class="btn-sm" id="btnCopyAll">Salin WA</button>
+            <button type="button" class="btn-sm danger" id="btnClearAll">Hapus</button>
+          </div>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="empty-state">Belum ada barang disimpan.<br/>Klik "+ Simpan ke Catatan".</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Tersimpan!</div>
+
+  <script>
+    (function () {
+      // State Aplikasi (Mulai kosong/bersih siap input)
+      const state = {
+        sellTarget: 'unit', // 'unit' | 'pack'
+        buyPrice: 0,
+        packQty: 0,
+        unitPerPack: 0,
+        customSellPrice: 0,
+        userEditedCustom: false
+      };
+
+      const STORAGE_KEY = 'warung_ecer_history_v2';
+      let historyItems = [];
+
+      // Elemen DOM
+      const el = {
+        workspace: document.getElementById('workspace'),
+        mobileNavTabs: document.getElementById('mobileNavTabs'),
+        mobileHistoryBadge: document.getElementById('mobileHistoryBadge'),
+        productName: document.getElementById('productName'),
+        buyPrice: document.getElementById('buyPrice'),
+        packQty: document.getElementById('packQty'),
+        unitPerPack: document.getElementById('unitPerPack'),
+        totalUnitFormula: document.getElementById('totalUnitFormula'),
+        modalBanner: document.getElementById('modalBanner'),
+        packModalBox: document.getElementById('packModalBox'),
+        packModalVal: document.getElementById('packModalVal'),
+        packModalSub: document.getElementById('packModalSub'),
+        unitModalVal: document.getElementById('unitModalVal'),
+        unitModalSub: document.getElementById('unitModalSub'),
+        sellTargetToggle: document.getElementById('sellTargetToggle'),
+        targetUnitBtn: document.getElementById('targetUnitBtn'),
+        targetPackBtn: document.getElementById('targetPackBtn'),
+        recGrid: document.getElementById('recGrid'),
+        customSellPrice: document.getElementById('customSellPrice'),
+        customResultBox: document.getElementById('customResultBox'),
+        customProfitUnit: document.getElementById('customProfitUnit'),
+        customProfitTotal: document.getElementById('customProfitTotal'),
+        btnSaveHistory: document.getElementById('btnSaveHistory'),
+        btnResetForm: document.getElementById('btnResetForm'),
+        historyList: document.getElementById('historyList'),
+        historyCount: document.getElementById('historyCount'),
+        btnCopyAll: document.getElementById('btnCopyAll'),
+        btnClearAll: document.getElementById('btnClearAll'),
+        toast: document.getElementById('toast')
+      };
+
+      // Switch Tab Mobile (Hitung vs Catatan) agar tetap 1 layar tanpa scroll
+      el.mobileNavTabs.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.getAttribute('data-view');
+          el.workspace.setAttribute('data-mobile-view', view);
+          el.mobileNavTabs.querySelectorAll('.mobile-tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      // Helper Format Rupiah & Angka
+      function parseNumber(str) {
+        if (!str) return 0;
+        const cleaned = String(str).replace(/[^\d]/g, '');
+        return cleaned ? parseInt(cleaned, 10) : 0;
+      }
+
+      function formatRibuan(num) {
+        const n = Math.round(Number(num) || 0);
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatRp(num) {
+        const isNeg = num < 0;
+        const abs = Math.round(Math.abs(num));
+        return (isNeg ? '-Rp ' : 'Rp ') + formatRibuan(abs);
+      }
+
+      // Pembulatan uang warung realistis ke atas (Rp100 atau Rp500 terdekat)
+      function roundWarungPrice(rawPrice) {
+        if (rawPrice <= 0) return 0;
+        if (rawPrice <= 2000) {
+          const mod500 = Math.ceil(rawPrice / 500) * 500;
+          const mod100 = Math.ceil(rawPrice / 100) * 100;
+          if (mod500 - rawPrice <= 250) return mod500;
+          return mod100;
+        }
+        if (rawPrice <= 15000) {
+          return Math.ceil(rawPrice / 500) * 500;
+        }
+        return Math.ceil(rawPrice / 1000) * 1000;
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 2000);
+      }
+
+      // Kalkulasi Utama
+      function calculate() {
+        const buy = state.buyPrice;
+        const hasQtyInput = state.packQty > 0 || state.unitPerPack > 0;
+        const packCount = Math.max(1, state.packQty);
+        const perPack = Math.max(1, state.unitPerPack);
+        const totalUnits = packCount * perPack;
+        const isSingleLayer = perPack === 1;
+
+        // Tampilkan rumus total unit keseluruhan
+        if (!hasQtyInput) {
+          el.totalUnitFormula.textContent = '-';
+        } else if (isSingleLayer) {
+          el.totalUnitFormula.textContent = `${formatRibuan(packCount)} biji / satuan`;
+        } else {
+          el.totalUnitFormula.textContent = `${formatRibuan(packCount)} × ${formatRibuan(perPack)} = ${formatRibuan(totalUnits)} biji`;
+        }
+
+        const unitCost = buy > 0 ? buy / totalUnits : 0;
+        const packCost = buy > 0 ? buy / packCount : 0;
+
+        // Sesuaikan tampilan modal & toggle bila isi per pack = 1 (barang non-renteng)
+        if (isSingleLayer) {
+          el.modalBanner.classList.add('single-col');
+          el.packModalBox.classList.add('hidden');
+          el.sellTargetToggle.classList.add('hidden');
+          state.sellTarget = 'unit';
+          el.targetUnitBtn.classList.add('active');
+          el.targetPackBtn.classList.remove('active');
+        } else {
+          el.modalBanner.classList.remove('single-col');
+          el.packModalBox.classList.remove('hidden');
+          el.sellTargetToggle.classList.remove('hidden');
+        }
+
+        // Render Modal
+        el.packModalVal.textContent = formatRp(packCost);
+        el.packModalSub.textContent = hasQtyInput ? `${formatRibuan(packCount)} renteng / pack` : '-';
+        el.unitModalVal.textContent = formatRp(unitCost);
+        el.unitModalSub.textContent = hasQtyInput ? `Total ${formatRibuan(totalUnits)} biji` : '-';
+
+        // Basis hitungan jual (per biji vs per renteng)
+        const isPackTarget = !isSingleLayer && state.sellTarget === 'pack';
+        const baseCost = isPackTarget ? packCost : unitCost;
+        const divisorCount = isPackTarget ? packCount : totalUnits;
+        const labelUnit = isPackTarget ? 'renteng' : 'biji';
+
+        // 3 Tingkat Rekomendasi Harga
+        const tiers = [
+          {
+            id: 'thin',
+            label: 'Grosir / Tipis',
+            badgeClass: 'badge-thin',
+            mult: 1.08
+          },
+          {
+            id: 'std',
+            label: 'Standar Warung',
+            badgeClass: 'badge-std',
+            mult: 1.16
+          },
+          {
+            id: 'high',
+            label: 'Eceran Tinggi',
+            badgeClass: 'badge-high',
+            mult: 1.28
+          }
+        ];
+
+        let prevPrice = 0;
+        const recs = tiers.map((t) => {
+          let suggested = baseCost > 0 ? roundWarungPrice(baseCost * t.mult) : 0;
+          if (baseCost > 0 && suggested <= baseCost) {
+            suggested = roundWarungPrice(baseCost + (baseCost <= 2000 ? 100 : 500));
+          }
+          if (baseCost > 0 && suggested <= prevPrice) {
+            const step = prevPrice < 2000 ? 100 : prevPrice <= 15000 ? 500 : 1000;
+            suggested = prevPrice + step;
+          }
+          prevPrice = suggested;
+
+          const profitPerItem = suggested > 0 ? suggested - baseCost : 0;
+          const totalProfit = suggested > 0 ? profitPerItem * divisorCount : 0;
+          const marginPct = baseCost > 0 && suggested > 0 ? Math.round((profitPerItem / baseCost) * 100) : 0;
+
+          return {
+            ...t,
+            price: suggested,
+            profitPerItem,
+            totalProfit,
+            marginPct
+          };
+        });
+
+        // Default simulasi manual mengikuti Harga Standar jika user belum mengetik custom
+        if (!state.userEditedCustom) {
+          state.customSellPrice = recs[1].price;
+          el.customSellPrice.value = state.customSellPrice > 0 ? formatRibuan(state.customSellPrice) : '';
+        }
+
+        // Render 3 Kartu Rekomendasi
+        el.recGrid.innerHTML = recs
+          .map((r) => {
+            const isSelected = state.customSellPrice === r.price && r.price > 0;
+            return `
+              <div class="rec-card ${isSelected ? 'selected' : ''}" data-price="${r.price}">
+                <div class="rec-top">
+                  <span class="rec-badge ${r.badgeClass}">${r.label} (+${r.marginPct}%)</span>
+                  <span class="rec-price">${formatRp(r.price)} <small style="font-size:0.68rem;font-weight:600;color:var(--text-muted)">/${labelUnit}</small></span>
+                </div>
+                <div class="rec-details">
+                  <span>Untung: <strong>${formatRp(r.profitPerItem)}</strong></span>
+                  <span>Total: <strong>${formatRp(r.totalProfit)}</strong></span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Klik pada kartu rekomendasi menyalin ke simulasi manual
+        el.recGrid.querySelectorAll('.rec-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const picked = parseInt(card.getAttribute('data-price'), 10);
+            if (picked <= 0) return;
+            state.customSellPrice = picked;
+            state.userEditedCustom = true;
+            el.customSellPrice.value = formatRibuan(picked);
+            calculate();
+          });
+        });
+
+        // Update Simulasi Harga Manual
+        const hasSimulation = buy > 0 || state.customSellPrice > 0;
+        const customProfitItem = hasSimulation ? state.customSellPrice - baseCost : 0;
+        const customProfitTotal = hasSimulation ? customProfitItem * divisorCount : 0;
+        const customMarginPct = baseCost > 0 && state.customSellPrice > 0
+          ? Math.round((customProfitItem / baseCost) * 100)
+          : 0;
+        const isLoss = customProfitItem < 0;
+        const signPct = customMarginPct > 0 ? `+${customMarginPct}%` : `${customMarginPct}%`;
+
+        el.customResultBox.classList.toggle('loss', isLoss);
+        el.customProfitUnit.textContent = `${isLoss ? 'Rugi' : 'Untung'}: ${formatRp(customProfitItem)} / ${labelUnit} (${signPct})`;
+        el.customProfitTotal.textContent = `Total: ${formatRp(customProfitTotal)}`;
+
+        return {
+          buy,
+          totalUnits,
+          packCount,
+          perPack,
+          isSingleLayer,
+          unitCost,
+          packCost,
+          baseCost,
+          divisorCount,
+          labelUnit,
+          sellPrice: state.customSellPrice,
+          profitPerItem: customProfitItem,
+          totalProfit: customProfitTotal,
+          marginPct: customMarginPct
+        };
+      }
+
+      // Event Listeners Input
+      el.productName.addEventListener('input', (e) => {
+        const start = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        e.target.setSelectionRange(start, start);
+      });
+
+      el.buyPrice.addEventListener('input', (e) => {
+        const num = parseNumber(e.target.value);
+        state.buyPrice = num;
+        e.target.value = num ? formatRibuan(num) : '';
+        state.userEditedCustom = false;
+        calculate();
+      });
+
+      el.packQty.addEventListener('input', (e) => {
+        const num = parseNumber(e.target.value);
+        state.packQty = num;
+        e.target.value = num ? String(num) : '';
+        state.userEditedCustom = false;
+        calculate();
+      });
+
+      el.unitPerPack.addEventListener('input', (e) => {
+        const num = parseNumber(e.target.value);
+        state.unitPerPack = num;
+        e.target.value = num ? String(num) : '';
+        state.userEditedCustom = false;
+        calculate();
+      });
+
+      el.customSellPrice.addEventListener('input', (e) => {
+        const num = parseNumber(e.target.value);
+        state.customSellPrice = num;
+        state.userEditedCustom = true;
+        e.target.value = num ? formatRibuan(num) : '';
+        calculate();
+      });
+
+      // Toggle Mode Hitung Jual (Per Biji vs Per Renteng)
+      el.targetUnitBtn.addEventListener('click', () => {
+        state.sellTarget = 'unit';
+        state.userEditedCustom = false;
+        el.targetUnitBtn.classList.add('active');
+        el.targetPackBtn.classList.remove('active');
+        calculate();
+      });
+
+      el.targetPackBtn.addEventListener('click', () => {
+        state.sellTarget = 'pack';
+        state.userEditedCustom = false;
+        el.targetPackBtn.classList.add('active');
+        el.targetUnitBtn.classList.remove('active');
+        calculate();
+      });
+
+      // Tombol Cepat Kemasan
+      document.querySelectorAll('.presets').forEach((group) => {
+        const targetId = group.getAttribute('data-target');
+        const targetInput = document.getElementById(targetId);
+        group.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = parseInt(btn.getAttribute('data-val'), 10);
+            targetInput.value = val;
+            state[targetId] = val;
+            state.userEditedCustom = false;
+            calculate();
+          });
+        });
+      });
+
+      // Tombol Step (-500 / +500 / +1000 / +2000)
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const step = parseInt(btn.getAttribute('data-step'), 10);
+          const nextVal = Math.max(0, state.customSellPrice + step);
+          state.customSellPrice = nextVal;
+          state.userEditedCustom = true;
+          el.customSellPrice.value = nextVal ? formatRibuan(nextVal) : '';
+          calculate();
+        });
+      });
+
+      // Tombol Reset Cepat
+      el.btnResetForm.addEventListener('click', () => {
+        el.productName.value = '';
+        state.buyPrice = 0;
+        el.buyPrice.value = '';
+        state.packQty = 0;
+        el.packQty.value = '';
+        state.unitPerPack = 0;
+        el.unitPerPack.value = '';
+        state.userEditedCustom = false;
+        state.customSellPrice = 0;
+        el.customSellPrice.value = '';
+        calculate();
+        el.productName.focus();
+        showToast('Form dikosongkan');
+      });
+
+      // Manajemen Catatan Belanja (localStorage)
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          historyItems = raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          historyItems = [];
+        }
+        renderHistory();
+      }
+
+      function saveHistoryToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems));
+        } catch (err) {
+          // Abaikan jika penyimpanan penuh
+        }
+      }
+
+      function renderHistory() {
+        el.historyCount.textContent = historyItems.length;
+        el.mobileHistoryBadge.textContent = historyItems.length;
+        if (historyItems.length === 0) {
+          el.historyList.innerHTML =
+            '<div class="empty-state">Belum ada barang disimpan.<br/>Klik "+ Simpan ke Catatan".</div>';
+          return;
+        }
+
+        el.historyList.innerHTML = historyItems
+          .map(
+            (item, idx) => `
+            <div class="history-item">
+              <div class="history-info">
+                <h4>${item.name}</h4>
+                <div class="history-meta">
+                  Beli: ${formatRp(item.buy)} (Isi ${item.qtyInfo}) &bull; Modal: ${formatRp(item.baseCost)}/${item.labelUnit}<br/>
+                  Jual: <strong>${formatRp(item.sellPrice)} / ${item.labelUnit}</strong> &bull;
+                  <span class="profit-tag">Untung ${formatRp(item.profitPerItem)}/${item.labelUnit} (Total ${formatRp(item.totalProfit)})</span>
+                </div>
+              </div>
+              <button type="button" class="btn-del-row" data-idx="${idx}" title="Hapus item">&times;</button>
+            </div>
+          `
+          )
+          .join('');
+
+        el.historyList.querySelectorAll('.btn-del-row').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-idx'), 10);
+            historyItems.splice(idx, 1);
+            saveHistoryToStorage();
+            renderHistory();
+            showToast('Item dihapus');
+          });
+        });
+      }
+
+      // Simpan ke Daftar
+      el.btnSaveHistory.addEventListener('click', () => {
+        const res = calculate();
+        if (res.buy <= 0) {
+          showToast('Isi harga beli dulu!');
+          el.buyPrice.focus();
+          return;
+        }
+
+        const rawName = el.productName.value.trim();
+        const name = rawName || `BARANG #${historyItems.length + 1}`;
+        const qtyInfo = res.isSingleLayer
+          ? `${res.totalUnits} biji`
+          : `${res.packCount}×${res.perPack} (${res.totalUnits})`;
+
+        historyItems.unshift({
+          name,
+          buy: res.buy,
+          qtyInfo,
+          baseCost: res.baseCost,
+          labelUnit: res.labelUnit,
+          sellPrice: res.sellPrice,
+          profitPerItem: res.profitPerItem,
+          totalProfit: res.totalProfit
+        });
+
+        saveHistoryToStorage();
+        renderHistory();
+        showToast(`"${name}" disimpan ke daftar!`);
+      });
+
+      // Hapus Semua Riwayat
+      el.btnClearAll.addEventListener('click', () => {
+        if (historyItems.length === 0) return;
+        historyItems = [];
+        saveHistoryToStorage();
+        renderHistory();
+        showToast('Semua catatan dihapus');
+      });
+
+      // Salin Teks ke Clipboard (untuk WhatsApp / Catatan)
+      el.btnCopyAll.addEventListener('click', () => {
+        if (historyItems.length === 0) {
+          showToast('Daftar masih kosong');
+          return;
+        }
+
+        const lines = historyItems.map((item, i) => {
+          return `${i + 1}. *${item.name}*\n   Beli: ${formatRp(item.buy)} (${item.qtyInfo}) | Modal: ${formatRp(item.baseCost)}/${item.labelUnit}\n   Jual: *${formatRp(item.sellPrice)}/${item.labelUnit}* (Untung ${formatRp(item.totalProfit)})`;
+        });
+
+        const text = '*DAFTAR HARGA ECER WARUNG*\n\n' + lines.join('\n\n');
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Daftar disalin! Siap tempel ke WhatsApp');
+        } catch (err) {
+          showToast('Gagal menyalin teks');
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      // Inisialisasi Awal
+      loadHistory();
+      calculate();
+    })();
+  </script>
+</body>
+</html>
